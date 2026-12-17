@@ -91,14 +91,14 @@ phase_shifted_stripes, lee_hologram, crosshair, spot_grid, quadrant, text_label,
 ```
 vialux_dmd/        library
   alp.py           ctypes wrapper of alp51.dll (Windows x64)
-  constants.py     ALP constants (checked against docs/vendor/alp.h by a test)
+  constants.py     ALP constants (checked against a local vendor header when available)
   patterns.py      pattern generators (uint8 0/1, shape H x W)
   base.py          common API: show / play / halt / info / progress / all_on / all_off
   sim.py           simulator backend (same API, no hardware; trigger() fakes an input edge)
   triggers.py      count accepted trigger edges from the progress counters (TriggerMonitor)
 examples/          numbered, runnable examples (output/ is git-ignored)
 tests/             hardware-free tests (pytest)
-docs/vendor/       ALP-5.1 API description, alp.h, V5095 Technical Reference, app notes
+docs/vendor/       optional local-only ViALUX API header and reference docs (not committed)
 dmd.py             command line
 setup.bat          one-time setup
 ```
@@ -128,5 +128,5 @@ setup.bat          one-time setup
 
 ## License / third-party files
 Code in this repo: MIT (see `LICENSE`).
-`docs/vendor/` contains files © ViALUX GmbH (ALP API header and documentation), included for reference only.
-They remain the property of ViALUX; get the latest versions from <https://www.vialux.de>.
+Optional local files in `docs/vendor/` are © ViALUX GmbH (ALP API header and documentation).
+They are git-ignored and will not be present in clones; get the latest versions from <https://www.vialux.de>.
