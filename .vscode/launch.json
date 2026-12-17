@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "01 Info (first contact)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/01_info.py", "console": "integratedTerminal" },
+    { "name": "02 All ON / OFF toggle", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/02_all_on_off.py", "console": "integratedTerminal" },
+    { "name": "03 Pattern gallery", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/03_pattern_gallery.py", "console": "integratedTerminal" },
+    { "name": "05 Sequence (phase-shifted grating)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/05_sequence.py", "console": "integratedTerminal" },
+    { "name": "06 Grating scan", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/06_grating_scan.py", "console": "integratedTerminal" },
+    { "name": "08 Lee hologram (vortex)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/08_lee_hologram.py", "console": "integratedTerminal" },
+    { "name": "Gallery in SIMULATOR (no DMD)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/03_pattern_gallery.py", "args": ["--sim"],
+      "console": "integratedTerminal" }
+  ]
+}
