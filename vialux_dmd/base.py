@@ -25,6 +25,17 @@ class DMDBase:
         """
         ...
 
+    def progress(self) -> dict:
+        """Counters of the running sequence (AlpProjInquireEx ALP_PROJ_PROGRESS).
+
+        Keys: sequence_counter (iterations left after the current one), sequence_underflow,
+        frame_counter (frames left in the current iteration), frames_per_sequence,
+        picture_time_us, waiting_sequences, flags (C.ALP_FLAG_*). The counters count
+        down once per displayed frame, updated after the frame's IlluminateTime; over USB
+        the reading is already a few ms old. See vialux_dmd.triggers for counting triggers.
+        """
+        ...
+
     def wait(self): ...
     def halt(self): ...
     def close(self): ...

@@ -1,5 +1,6 @@
 """Hardware-free tests. Run:  python -m pytest -q   (or VS Code Testing panel)."""
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -89,3 +90,78 @@ def test_constants_match_vendor_header():
     assert len(ours) > 50
     assert {k: v for k, v in ours.items() if vendor[k] != v} == {}
     assert C.DMD_TYPES[vendor["ALP_DMDTYPE_WXGA_S450"]][1:] == (1280, 800)
+
+
+# --- trigger logging (ALP_PROJ_PROGRESS) -------------------------------------------------
+def test_progress_struct_matches_api_layout():
+    """tAlpProjProgress offsets from the ALP-5.1 API description (struct table)."""
+    import ctypes as ct
+    from vialux_dmd.alp import AlpProjProgress
+    assert ct.sizeof(AlpProjProgress) == 36
+    assert AlpProjProgress.nSequenceCounter.offset == 12
+    assert AlpProjProgress.nSequenceCounterUnderflow.offset == 16
+    assert AlpProjProgress.nFrameCounter.offset == 20
+
+
+def _sim_triggered(frames=4, picture_time_us=1):
+    dmd = connect("sim")
+    dmd.play([pt.quadrant(i) for i in range(frames)], picture_time_us=picture_time_us,
+             trigger_in=True, loop=True)
+    return dmd
+
+
+def test_counter_counts_sim_triggers_and_frames():
+    from vialux_dmd.triggers import TriggerCounter
+    dmd = _sim_triggered()
+    c = TriggerCounter(dmd.progress())
+    assert c.update(dmd.progress()) == 0
+    for _ in range(6):
+        time.sleep(0.001)
+        assert dmd.trigger()
+    assert c.update(dmd.progress()) == 6 and c.total == 6
+    assert [c.frame_index(k) for k in range(1, 7)] == [0, 1, 2, 3, 0, 1]
+
+
+def test_counter_handles_continuous_wraparound():
+    from vialux_dmd.triggers import TriggerCounter, SEQUENCE_CYCLE
+    base = {"frames_per_sequence": 4, "flags": C.ALP_FLAG_SEQUENCE_INDEFINITE}
+    c = TriggerCounter({**base, "sequence_counter": 0, "frame_counter": 1})
+    assert c.update({**base, "sequence_counter": 0, "frame_counter": 0}) == 1
+    # counter restarts at 2^20 - 1 / frame 3: exactly one more frame shown
+    assert c.update({**base, "sequence_counter": SEQUENCE_CYCLE - 1, "frame_counter": 3}) == 1
+    assert c.total == 2 and c.resyncs == 0
+
+
+def test_counter_ignores_unexplained_jump_and_idle():
+    from vialux_dmd.triggers import TriggerCounter
+    base = {"frames_per_sequence": 4, "flags": 0}
+    c = TriggerCounter({**base, "sequence_counter": 10, "frame_counter": 2})
+    assert c.update({**base, "sequence_counter": 500, "frame_counter": 2}) == 0 and c.resyncs == 1
+    assert c.update({"frames_per_sequence": 0, "sequence_counter": 0, "frame_counter": 0,
+                     "flags": C.ALP_FLAG_QUEUE_IDLE}) == 0
+    with pytest.raises(RuntimeError):
+        TriggerCounter(connect("sim").progress())
+
+
+def test_sim_ignores_edges_within_picture_time():
+    dmd = _sim_triggered(picture_time_us=1_000_000)
+    assert dmd.trigger() and not dmd.trigger()
+
+
+def test_monitor_reports_events_in_order():
+    from vialux_dmd.triggers import TriggerMonitor
+    dmd = _sim_triggered()
+    mon = TriggerMonitor(dmd, poll_interval_s=0.0002).start()
+    try:
+        for _ in range(5):
+            dmd.trigger()
+            time.sleep(0.005)
+        deadline = time.time() + 2
+        while mon.events.qsize() < 5 and time.time() < deadline:
+            time.sleep(0.01)
+        evs = [mon.events.get_nowait() for _ in range(mon.events.qsize())]
+    finally:
+        mon.stop()
+    assert [e.n for e in evs] == [1, 2, 3, 4, 5]
+    assert [e.frame for e in evs] == [0, 1, 2, 3, 0]
+    assert all(b.t >= a.t for a, b in zip(evs, evs[1:])) and mon.error is None

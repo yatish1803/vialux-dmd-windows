@@ -108,5 +108,12 @@ ALP_PROJ_STEP = 2329
 ALP_PROJ_WAIT_UNTIL = 2323
 ALP_PROJ_WAIT_PIC_TIME = 0
 ALP_PROJ_WAIT_ILLU_TIME = 1
+ALP_PROJ_PROGRESS = 2318          # AlpProjInquireEx -> tAlpProjProgress
+
+# tAlpProjProgress::nFlags (bit mask)
+ALP_FLAG_QUEUE_IDLE = 1
+ALP_FLAG_SEQUENCE_ABORTING = 2
+ALP_FLAG_SEQUENCE_INDEFINITE = 4
+ALP_FLAG_FRAME_FINISHED = 8
 
 NAMES = {k: v for k, v in globals().items() if k.startswith("ALP_") and isinstance(v, int)}

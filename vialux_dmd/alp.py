@@ -57,6 +57,17 @@ def find_dll() -> str:
         "or set ALP_DLL to the full path of alp51.dll.\nTried:\n  " + "\n  ".join(tried))
 
 
+class AlpProjProgress(ct.Structure):
+    """tAlpProjProgress from alp.h (AlpProjInquireEx, ALP_PROJ_PROGRESS).
+
+    ALP_ID and `unsigned long` are both 32-bit on Windows, so 9 x uint32 = 36 bytes.
+    """
+    _fields_ = [("CurrentQueueId", U32), ("SequenceId", U32), ("nWaitingSequences", U32),
+                ("nSequenceCounter", U32), ("nSequenceCounterUnderflow", U32),
+                ("nFrameCounter", U32), ("nPictureTime", U32), ("nFramesPerSubSequence", U32),
+                ("nFlags", U32)]
+
+
 def _forbidden(name):
     def f(*_a, **_k):
         raise RuntimeError(f"{name} is blocked by vialux_dmd for board safety")
@@ -160,6 +171,20 @@ class ALPDevice(DMDBase):
             "picture_time_us": self.seq_inquire(seq, C.ALP_PICTURE_TIME),
             "illuminate_time_us": self.seq_inquire(seq, C.ALP_ILLUMINATE_TIME),
             "min_picture_time_us": self.seq_inquire(seq, C.ALP_MIN_PICTURE_TIME),
+        }
+
+    def progress(self) -> dict:
+        p = AlpProjProgress()
+        self._chk(self._lib.AlpProjInquireEx(self._dev, I32(C.ALP_PROJ_PROGRESS), ct.byref(p)),
+                  "AlpProjInquireEx(ALP_PROJ_PROGRESS)")
+        return {
+            "sequence_counter": p.nSequenceCounter,
+            "sequence_underflow": p.nSequenceCounterUnderflow,
+            "frame_counter": p.nFrameCounter,
+            "frames_per_sequence": p.nFramesPerSubSequence,
+            "picture_time_us": p.nPictureTime,
+            "waiting_sequences": p.nWaitingSequences,
+            "flags": p.nFlags,
         }
 
     def wait(self):

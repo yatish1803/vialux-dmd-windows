@@ -40,6 +40,18 @@ Add `--sim` to any example to run it without hardware.
 | `examples/06_grating_scan.py` | Scan grating period and angle for diffraction-order measurements. Logs a CSV |
 | `examples/07_external_trigger.py` | Advance frames on an external trigger edge (ALP_SLAVE) |
 | `examples/08_lee_hologram.py` | Binary Lee hologram: vortex or lens phase in the +1 order |
+| `examples/09_trigger_logger.py` | Log every external trigger the DMD accepts: live window (flashing light, count, rate, timeline, table), terminal lines and a CSV. `--no-gui` for terminal only |
+
+### Logging external triggers (example 09)
+In `ALP_SLAVE` mode every accepted edge on TRIGGER_IN (X1 pin 7, GND pin 10) shows one frame. Example 09
+polls the board's frame counter (`dmd.progress()`) and turns each change into a timestamped event.
+- **Wiring:** TRIGGER_IN is a logic input at the J1 voltage (2.5 V or 5 V), with a pull-up and a Schmitt trigger.
+  Drive it from a comparator powered at that voltage, not straight from a photodiode. Common GND. Not hot-plug.
+- **Picture time = minimum spacing between edges.** Edges closer together are ignored by the board
+  and cannot be logged. Set it with `--picture-time-us` (default 33334 µs = 30 Hz).
+- **Timestamps are PC-side** (about 1 ms; the window shows the achieved poll rate). For µs timing, record
+  SYNCH_OUT (X1 pin 8), which pulses once per accepted edge in slave mode.
+- In your own script: `TriggerMonitor(dmd).start()` from `vialux_dmd.triggers`, right after `dmd.play(..., trigger_in=True)`.
 
 ## 4. Command line (`dmd.py`)
 ```bat
@@ -81,8 +93,9 @@ vialux_dmd/        library
   alp.py           ctypes wrapper of alp51.dll (Windows x64)
   constants.py     ALP constants (checked against docs/vendor/alp.h by a test)
   patterns.py      pattern generators (uint8 0/1, shape H x W)
-  base.py          common API: show / play / halt / info / all_on / all_off
-  sim.py           simulator backend (same API, no hardware)
+  base.py          common API: show / play / halt / info / progress / all_on / all_off
+  sim.py           simulator backend (same API, no hardware; trigger() fakes an input edge)
+  triggers.py      count accepted trigger edges from the progress counters (TriggerMonitor)
 examples/          numbered, runnable examples (output/ is git-ignored)
 tests/             hardware-free tests (pytest)
 docs/vendor/       ALP-5.1 API description, alp.h, V5095 Technical Reference, app notes
@@ -110,7 +123,7 @@ setup.bat          one-time setup
 | `ALP_MEMORY_FULL (1007)` | Sequence too long for on-board memory; check `free_memory_binary_frames` in `info` |
 
 ## Status
-- Pattern generators, simulator, CLI and all examples are tested on macOS in `--sim` mode (20 pytest tests).
+- Pattern generators, simulator, CLI and all examples are tested on macOS in `--sim` mode (26 pytest tests).
 - `alp.py` was written against the ALP-5.1 Windows header and API description. **It has not run on real hardware yet.** Start with `01_info.py`.
 
 ## License / third-party files

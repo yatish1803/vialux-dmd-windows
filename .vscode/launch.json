@@ -13,6 +13,11 @@
       "program": "${workspaceFolder}/examples/06_grating_scan.py", "console": "integratedTerminal" },
     { "name": "08 Lee hologram (vortex)", "type": "debugpy", "request": "launch",
       "program": "${workspaceFolder}/examples/08_lee_hologram.py", "console": "integratedTerminal" },
+    { "name": "09 Trigger logger (GUI)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/09_trigger_logger.py", "console": "integratedTerminal" },
+    { "name": "09 Trigger logger in SIMULATOR (fake edges)", "type": "debugpy", "request": "launch",
+      "program": "${workspaceFolder}/examples/09_trigger_logger.py", "args": ["--sim"],
+      "console": "integratedTerminal" },
     { "name": "Gallery in SIMULATOR (no DMD)", "type": "debugpy", "request": "launch",
       "program": "${workspaceFolder}/examples/03_pattern_gallery.py", "args": ["--sim"],
       "console": "integratedTerminal" }
