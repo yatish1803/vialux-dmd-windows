@@ -112,3 +112,8 @@ setup.bat          one-time setup
 ## Status
 - Pattern generators, simulator, CLI and all examples are tested on macOS in `--sim` mode (20 pytest tests).
 - `alp.py` was written against the ALP-5.1 Windows header and API description. **It has not run on real hardware yet.** Start with `01_info.py`.
+
+## License / third-party files
+Code in this repo: MIT (see `LICENSE`).
+`docs/vendor/` contains files © ViALUX GmbH (ALP API header and documentation), included for reference only.
+They remain the property of ViALUX; get the latest versions from <https://www.vialux.de>.
