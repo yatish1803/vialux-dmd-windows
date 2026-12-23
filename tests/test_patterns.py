@@ -40,6 +40,25 @@ def test_phase_shift_stack():
     assert s.shape == (4, H, W) and not np.array_equal(s[0], s[1])
 
 
+def test_square_scan_raster_tiles_chip():
+    frames = pt.scan("square", w=12, h=8)
+    assert frames.shape == (6, 8, 12)
+    assert np.all(frames.sum(axis=0) == 1)
+    assert frames[0, :4, :4].all() and not frames[0, 4:, :].any()
+
+
+def test_circle_scan_stays_in_raster_cell():
+    frames = pt.scan("circle", w=12, h=8)
+    occupied = frames.sum(axis=0)
+    assert frames.shape == (6, 8, 12)
+    assert occupied.max() == 1 and occupied[1, 1] == 1 and occupied[0, 0] == 0
+
+
+def test_scan_rejects_unknown_shape():
+    with pytest.raises(ValueError, match="shape must be"):
+        pt.scan("triangle", w=12, h=8)
+
+
 def test_quadrant_orientation():
     assert pt.quadrant(0)[0, 0] == 1 and pt.quadrant(0)[-1, -1] == 0
     assert pt.quadrant(3)[-1, -1] == 1

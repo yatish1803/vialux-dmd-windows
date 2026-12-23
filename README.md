@@ -34,13 +34,15 @@ Add `--sim` to any example to run it without hardware.
 |---|---|
 | `examples/01_info.py` | Connect, print DMD type, size, serial, temperatures, free memory |
 | `examples/02_all_on_off.py` | Toggle all mirrors ON / OFF with Enter |
-| `examples/03_pattern_gallery.py` | Step through test patterns (crosshair, checkerboards, gratings, apertures, orientation). Also saves each as PNG |
+| `examples/03_pattern_gallery.py` | Step through test patterns and full-chip square/circle raster scans; saves frames as PNG |
 | `examples/04_show_image.py` | Display your own 1280 × 800 image (binary or 8-bit grey) |
 | `examples/05_sequence.py` | Loop a sequence (4-step phase-shifted grating) at a chosen frame time |
 | `examples/06_grating_scan.py` | Scan grating period and angle for diffraction-order measurements. Logs a CSV |
 | `examples/07_external_trigger.py` | Advance frames on an external trigger edge (ALP_SLAVE) |
 | `examples/08_lee_hologram.py` | Binary Lee hologram: vortex or lens phase in the +1 order |
 | `examples/09_trigger_logger.py` | Log every external trigger the DMD accepts: live window (flashing light, count, rate, timeline, table), terminal lines and a CSV. `--no-gui` for terminal only |
+| `examples/10_repl.py` | Interactive REPL for ON/OFF, frequency-based blinking, square/circle scans, and more (`help` for commands) |
+| `examples/11_shape_scan.py` | Raster-scan the full chip with one HCF-sized square or circle at a time |
 
 ### Logging external triggers (example 09)
 In `ALP_SLAVE` mode every accepted edge on TRIGGER_IN (X1 pin 7, GND pin 10) shows one frame. Example 09
@@ -85,7 +87,8 @@ with connect() as dmd:                       # connect("sim") = no hardware
 # leaving the `with` block halts the DMD and frees it
 ```
 Patterns in `vialux_dmd/patterns.py`: `solid, checkerboard, rect, circle, annulus, stripes,
-phase_shifted_stripes, lee_hologram, crosshair, spot_grid, quadrant, text_label, from_image, save_png`.
+phase_shifted_stripes, lee_hologram, crosshair, spot_grid, scan, quadrant, text_label, from_image, save_png`.
+`scan("square")` and `scan("circle")` return raster frame sequences; spot side/diameter is the HCF of the chip dimensions (160 mirrors on a 1280 × 800 DMD).
 
 ## Repo layout
 ```

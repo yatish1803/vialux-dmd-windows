@@ -5,6 +5,8 @@ Default size 1280 x 800 = DLP650LNIR (V-650L02). Pass w=, h= for other DMDs
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 W, H = 1280, 800
@@ -99,6 +101,39 @@ def spot_grid(pitch: int = 100, size: int = 4, w: int = W, h: int = H) -> np.nda
         for x0 in range(pitch // 2, w, pitch):
             m[y0 - size // 2:y0 + (size + 1) // 2, x0 - size // 2:x0 + (size + 1) // 2] = 1
     return m
+
+
+def scan(shape: str = "square", w: int = W, h: int = H) -> np.ndarray:
+    """Stack a raster scan of square or circular spots across the chip.
+
+    Each spot's side length or diameter is gcd(w, h), so the chip is split into
+    an exact grid and scanned left-to-right, then top-to-bottom. Returns (N, H, W).
+    """
+    if shape not in ("square", "circle"):
+        raise ValueError("shape must be 'square' or 'circle'")
+    if w <= 0 or h <= 0:
+        raise ValueError("chip dimensions must be positive")
+
+    size = math.gcd(w, h)
+    columns, rows = w // size, h // size
+    frames = np.zeros((columns * rows, h, w), np.uint8)
+    if shape == "circle":
+        y, x = np.ogrid[:size, :size]
+        center = (size - 1) / 2
+        circle_mask = ((x - center) ** 2 + (y - center) ** 2 <= (size / 2) ** 2)
+
+    frame_index = 0
+    for row in range(rows):
+        y0 = row * size
+        for column in range(columns):
+            x0 = column * size
+            cell = frames[frame_index, y0:y0 + size, x0:x0 + size]
+            if shape == "square":
+                cell[:] = 1
+            else:
+                cell[:] = circle_mask
+            frame_index += 1
+    return frames
 
 
 def quadrant(index: int, w: int = W, h: int = H) -> np.ndarray:
